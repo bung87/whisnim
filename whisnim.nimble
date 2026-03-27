@@ -2,32 +2,26 @@
 
 version       = "0.1.0"
 author        = "bung"
-description   = "A new awesome nimble package"
+description   = "High-level Nim bindings for whisper.cpp - Automatic Speech Recognition"
 license       = "MIT"
 srcDir        = "src"
 
 
 # Dependencies
 
-requires "nim >= 2.2.4"
+requires "nim >= 2.0.0"
 
 
 import os
 
-# whisper.cpp build hook - runs after nimble install
-after install:
-  echo "Building whisper.cpp..."
-  exec "nimble whisper"
-
 # whisper.cpp build task
+# Run manually: nimble whisper
 task whisper, "Download, build and install whisper.cpp":
-
 
   proc getInstallPrefix(): string =
     ## Get installation prefix from environment or default
     var result = getEnv("WHISPER_INSTALL_PREFIX")
     if result == "":
-      # Use $HOME/.local as default
       let home = getEnv("HOME")
       if home != "":
         result = home / ".local"
@@ -50,7 +44,7 @@ task whisper, "Download, build and install whisper.cpp":
 
   const
     WhisperRepo = "https://github.com/ggml-org/whisper.cpp"
-    WhisperCommit = "30c5194c9691e4e9a98b3dea9f19727397d3f46e"  # Pinned commit hash
+    WhisperCommit = "30c5194c9691e4e9a98b3dea9f19727397d3f46e"
 
   let
     WhisperDir = getTempDir() / "whisnim" / "whispercpp"
@@ -60,23 +54,22 @@ task whisper, "Download, build and install whisper.cpp":
   when defined(windows):
     var (_, exitCode) = gorgeEx("where git > NUL 2>&1")
     if exitCode != 0:
-      echo "Error: Git not found"
+      echo "Error: Git not found. Please install Git."
       quit(1)
     (_, exitCode) = gorgeEx("where cmake > NUL 2>&1")
     if exitCode != 0:
-      echo "Error: CMake not found"
+      echo "Error: CMake not found. Please install CMake."
       quit(1)
   else:
     var (_, exitCode) = gorgeEx("which git > /dev/null 2>&1")
     if exitCode != 0:
-      echo "Error: Git not found"
+      echo "Error: Git not found. Please install Git."
       quit(1)
     (_, exitCode) = gorgeEx("which cmake > /dev/null 2>&1")
     if exitCode != 0:
-      echo "Error: CMake not found"
+      echo "Error: CMake not found. Please install CMake."
       quit(1)
 
-  # Get install prefix
   let prefix = getInstallPrefix()
   echo "Install prefix: " & prefix
 
@@ -88,7 +81,6 @@ task whisper, "Download, build and install whisper.cpp":
     if dirExists(WhisperDir):
       rmDir(WhisperDir)
     mkDir(getTempDir() / "whisnim")
-    # Clone and checkout pinned commit
     let cloneCmd = "git clone " & WhisperRepo & " " & WhisperDir
     var (output, exitCode) = gorgeEx(cloneCmd)
     if exitCode != 0:
